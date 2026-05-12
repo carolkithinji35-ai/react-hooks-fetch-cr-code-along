@@ -1,11 +1,39 @@
 import React, { useState } from "react";
 
-function ItemForm() {
+function ItemForm({ onAddItem }) {
   const [name, setName] = useState("");
   const [category, setCategory] = useState("Produce");
+  // function to handle submissions
+  function handleSubmit(event) {
+    event.preventDefault();
+
+    const itemData = {
+      name: name,
+      category: category,
+      isInCart: false,
+    };
+    fetch("http://localhost:4000/items", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(itemData),
+    })
+      .then((r) => {
+        if (!r.ok) {
+          console.log("Item failed to create");
+        } else {
+          return r.json();
+        }
+      })
+      .then((newItem) => {
+        onAddItem(newItem);
+      })
+      .catch((error) => console.log(error));
+  }
 
   return (
-    <form className="NewItem">
+    <form className="NewItem" onSubmit={handleSubmit}>
       <label>
         Name:
         <input
